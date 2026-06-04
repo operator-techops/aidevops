@@ -178,7 +178,7 @@ get_repo_role_by_slug() {
 #   - status:blocked (explicit hold)
 #   - needs-* (waiting for maintainer action)
 #   - supervisor/persistent/routine-tracking/infrastructure (non-work telemetry/advisories)
-#   - parent-task (decomposition tracker, never directly dispatchable; t2924)
+#   - parent-task / consolidated (decomposition + archival terminal records; never directly dispatchable)
 #   - no-auto-dispatch (explicit dispatch opt-out; t2924)
 #   - status:in-progress, status:in-review, status:claimed, status:done
 #     (active or completed claims that the dispatcher would always block; t2924)
@@ -246,6 +246,7 @@ list_dispatchable_issue_candidates_json() {
 			# defense-in-depth for race conditions where labels are added between
 			# candidate build and dispatch.
 			select(($labels | index("parent-task")) == null) |
+			select(($labels | index("consolidated")) == null) |
 			select(($labels | index("no-auto-dispatch")) == null) |
 			select(($labels | index("status:in-progress")) == null) |
 			select(($labels | index("status:in-review")) == null) |
